@@ -1216,6 +1216,8 @@ void ovrVrInputStandard::RenderRunningFrame(
     int axisSurfaces = 0;
     std::vector<std::pair<char, OVR::Matrix4f>> handPoseTransformations;
 
+    bool has_head = false;
+    OVR::Matrix4f headPoseMatrix;
 
     // add the controller model surfaces to the list of surfaces to render
     for (int i = 0; i < (int)InputDevices.size(); ++i) {
@@ -1240,7 +1242,9 @@ void ovrVrInputStandard::RenderRunningFrame(
         const Posef &headPose = trDevice.GetHeadPose();
         const Matrix4f matDeviceModel = trDevice.GetModelMatrix(handPose);
         const OVR::Matrix4f handPoseMatrix = OVR::Matrix4f(handPose);
-        const OVR::Matrix4f headPoseMatrix = OVR::Matrix4f(headPose);
+        // Assuming same for each device; take latest.
+        has_head = true;
+        headPoseMatrix = OVR::Matrix4f(headPose);
         OVR::Matrix4f handPoseMatrixHeadCoord(Matrix4f::NoInit);
         OVR::Matrix4f::Multiply(&handPoseMatrixHeadCoord,
                                 headPoseMatrix.Inverted(), handPoseMatrix);
@@ -1259,6 +1263,11 @@ void ovrVrInputStandard::RenderRunningFrame(
     // send values
     std::ostringstream output_ss, buttons_ss;
     bool first = true;
+    if (has_head) {
+        first = false;
+        output_ss << 'h' << ":"
+                    << TransformationMatrixToString(headPoseMatrix);
+    }
     for (auto it = std::begin(handPoseTransformations);
          it != std::end(handPoseTransformations); ++it) {
       if (!first) {

@@ -148,7 +148,7 @@ class OculusReader:
             pair = pair_string.split(':')
             if len(pair) != 2:
                 continue
-            left_right_char = pair[0] # is r or l
+            key = pair[0] # is r or l or h
             transform_string = pair[1]
             values = transform_string.split(' ')
             c = 0
@@ -164,7 +164,7 @@ class OculusReader:
                     r += 1
                 count += 1
             if count == 16:
-                transforms[left_right_char] = transform
+                transforms[key] = transform
         buttons = parse_buttons(buttons_string)
         return transforms, buttons
 
